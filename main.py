@@ -440,7 +440,7 @@ class StudentApp:
         try:
             image = Image.open("Без названия.png")
             image = image.resize((650, 50), Image.Resampling.LANCZOS)
-            self.photo = ImageTk.PhotoImage(image)  # сохраняем как атрибут!
+            self.photo = ImageTk.PhotoImage(image)
 
             # Картинка в Label (не в Frame)
             top = tk.Label(root, image=self.photo)
@@ -641,14 +641,14 @@ class StudentApp:
         self.search_val.pack(side='left', padx=5)
         tk.Button(f, text="Найти", command=self.search, bg='blue', fg='white', font=('Arial', 10, 'bold')).pack(
             side='left')
-
-        self.search_txt = tk.Text(frame, height=20, width=100, font=('Arial', 10))
-        self.search_txt.pack(pady=10, padx=10)
-
-        scroll = tk.Scrollbar(self.search_txt)
-        scroll.pack(side='right', fill='y')
-        self.search_txt.config(yscrollcommand=scroll.set)
-        scroll.config(command=self.search_txt.yview)
+        result_frame = tk.Frame(frame)
+        result_frame.pack(fill='both', expand=True, padx=10, pady=10)
+        scrollbar = tk.Scrollbar(result_frame)
+        scrollbar.pack(side='right', fill='y')
+        self.search_txt = tk.Text(result_frame, height=25, width=110, font=('Arial', 10), yscrollcommand=scrollbar.set)
+        self.search_txt.pack(side='left', fill='both', expand=True)
+        scrollbar.config(command=self.search_txt.yview)
+        self.search_txt.insert(tk.END, "Введите данные и нажмите 'Найти'\n")
 
     def search(self):
         by = self.search_by.get()
@@ -657,14 +657,16 @@ class StudentApp:
             messagebox.showwarning("Ошибка", "Введите значение для поиска!")
             return
         res = self.system.find_student(by, val)
-        self.search_txt.delete(1.0, tk.END)
+
+        self.search_txt.delete(1.0, tk.END)  # Очищаем
+
         if res:
             for s in res:
                 self.search_txt.insert(tk.END,
                                        f"ID: {s[0]} | {s[1]} {s[2]} | {s[3]} | Тел: {s[4]} | {s[5]} | {s[6]} | Группа: {s[7]} | Зачетка: {s[8]}\n")
-                self.search_txt.insert(tk.END, "-" * 100 + "\n")
+                self.search_txt.insert(tk.END, "-" * 90 + "\n")
         else:
-            self.search_txt.insert(tk.END, "Нет таких\n")
+            self.search_txt.insert(tk.END, "❌ Студенты не найдены!\n")
 
     def setup_list_tab(self):
         frame = ttk.Frame(self.notebook)
